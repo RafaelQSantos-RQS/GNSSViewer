@@ -1,5 +1,6 @@
 package com.example.gnssviewer;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.TypedArray;
@@ -176,6 +177,7 @@ public class SkyView extends View {
         canvas.drawText("O", centerX - radius - textOffset, centerY + textOffset, textPaint);
     }
 
+    @SuppressLint("SwitchIntDef")
     private void drawSatellites(Canvas canvas, float centerX, float centerY, float radius) {
         int satelliteCount = gnssStatus.getSatelliteCount();
         int visibleCount = 0;
