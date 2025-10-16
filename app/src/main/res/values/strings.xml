@@ -3,4 +3,9 @@
     <string name="settings_title">Configurações de Visualização</string>
     <string name="settings_ok">Salvar</string>
     <string name="settings_cancel">Cancelar</string>
+    <string name="galileoLegendName">GALILEO</string>
+    <string name="beidouLegendName">BEIDOU</string>
+    <string name="glonassLegendName">GLONASS</string>
+    <string name="gpsLegendName">GPS</string>
+    <string name="descriptionApp">Mapa do céu com satélites. Toque para abrir as configurações.</string>
 </resources>
