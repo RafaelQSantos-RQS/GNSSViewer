@@ -1,6 +1,5 @@
 package com.example.gnssviewer;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.TypedArray;
@@ -13,7 +12,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CheckBox;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -35,6 +33,11 @@ public class SkyView extends View {
     private SharedPreferences sharedPreferences;
     private boolean showGps, showGlonass, showBeidou, showGalileo, showNotUsed;
 
+    private boolean isGpsCurrentlyVisible, isGlonassCurrentlyVisible, isBeidouCurrentlyVisible, isGalileoCurrentlyVisible;
+
+    // Variáveis para a contagem
+    private int visibleCount = 0;
+    private int usedInFixCount = 0;
 
     public SkyView(Context context) {
         super(context);
@@ -85,6 +88,16 @@ public class SkyView extends View {
         setOnClickListener(v -> showSettingsDialog());
     }
 
+    // --- NOVOS MÉTODOS GETTER ---
+    public int getVisibleSatellitesCount() { return visibleCount; }
+    public int getUsedInFixSatellitesCount() { return usedInFixCount; }
+    // ----------------------------
+
+    public boolean isGpsCurrentlyVisible() { return isGpsCurrentlyVisible; }
+    public boolean isGlonassCurrentlyVisible() { return isGlonassCurrentlyVisible; }
+    public boolean isBeidouCurrentlyVisible() { return isBeidouCurrentlyVisible; }
+    public boolean isGalileoCurrentlyVisible() { return isGalileoCurrentlyVisible; }
+
     private void loadSettings() {
         showGps = sharedPreferences.getBoolean(KEY_SHOW_GPS, true);
         showGlonass = sharedPreferences.getBoolean(KEY_SHOW_GLONASS, true);
@@ -121,7 +134,6 @@ public class SkyView extends View {
             editor.putBoolean(KEY_SHOW_GALILEO, cbGalileo.isChecked());
             editor.putBoolean(KEY_SHOW_NOT_USED, swShowNotUsed.isChecked());
             editor.apply();
-
             loadSettings();
         });
 
@@ -143,7 +155,7 @@ public class SkyView extends View {
     }
 
     @Override
-    protected void onDraw(@NonNull Canvas canvas) {
+    protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float width = getWidth();
         float height = getHeight();
@@ -177,11 +189,16 @@ public class SkyView extends View {
         canvas.drawText("O", centerX - radius - textOffset, centerY + textOffset, textPaint);
     }
 
-    @SuppressLint("SwitchIntDef")
     private void drawSatellites(Canvas canvas, float centerX, float centerY, float radius) {
         int satelliteCount = gnssStatus.getSatelliteCount();
-        int visibleCount = 0;
-        int usedInFixCount = 0;
+        // Reseta as contagens antes de recalcular
+        visibleCount = 0;
+        usedInFixCount = 0;
+
+        isGpsCurrentlyVisible = false;
+        isGlonassCurrentlyVisible = false;
+        isBeidouCurrentlyVisible = false;
+        isGalileoCurrentlyVisible = false;
 
         for (int i = 0; i < satelliteCount; i++) {
             boolean usedInFix = gnssStatus.usedInFix(i);
@@ -194,16 +211,28 @@ public class SkyView extends View {
             boolean constellationVisible = false;
             switch (constellationType) {
                 case GnssStatus.CONSTELLATION_GPS:
-                    if (showGps) constellationVisible = true;
+                    if (showGps) {
+                        constellationVisible = true;
+                        isGpsCurrentlyVisible = true;
+                    }
                     break;
                 case GnssStatus.CONSTELLATION_GLONASS:
-                    if (showGlonass) constellationVisible = true;
+                    if (showGlonass) {
+                        constellationVisible = true;
+                        isGlonassCurrentlyVisible = true;
+                    }
                     break;
                 case GnssStatus.CONSTELLATION_BEIDOU:
-                    if (showBeidou) constellationVisible = true;
+                    if (showBeidou) {
+                        constellationVisible = true;
+                        isBeidouCurrentlyVisible = true;
+                    }
                     break;
                 case GnssStatus.CONSTELLATION_GALILEO:
-                    if (showGalileo) constellationVisible = true;
+                    if (showGalileo) {
+                        constellationVisible = true;
+                        isGalileoCurrentlyVisible = true;
+                    }
                     break;
             }
 
@@ -237,9 +266,6 @@ public class SkyView extends View {
 
             canvas.drawText(String.valueOf(svid), x, y + 8, satelliteTextPaint);
         }
-
-        String countText = "Visíveis: " + visibleCount + " / Em Uso: " + usedInFixCount;
-        canvas.drawText(countText, centerX, getHeight() - 50, textPaint);
     }
 
     private int getConstellationColor(int constellationType) {
